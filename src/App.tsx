@@ -1083,7 +1083,7 @@ function CatalogPage({
       setIsVisualSearching(true);
 
       try {
-        const response = await fetch("http://localhost:5000/api/fabrics/search-by-image", {
+        const response = await fetch("/api/fabrics/search-by-image", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ imageBase64: base64String }),
