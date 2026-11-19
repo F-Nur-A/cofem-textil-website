@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { X, Sparkles, Loader2 } from "lucide-react";
 import type { Fabric } from "../types";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "/api";
 const MAX_ATTEMPTS = 4;
 const DEVICE_ID_KEY = "cofem-device-id";
 
