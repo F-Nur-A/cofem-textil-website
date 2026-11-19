@@ -5,7 +5,11 @@ import cors from 'cors';
 import nodemailer from 'nodemailer'; 
 import crypto from 'crypto';
 import { generateImageEmbedding, cosineSimilarity } from './embeddingService.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -694,4 +698,10 @@ app.post("/api/generate-fabric-showcase", async (req, res) => {
   } finally {
     conn.release();
   }
+});
+
+app.use(express.static(path.join(__dirname, 'dist')));
+
+app.get('/{*splat}', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
