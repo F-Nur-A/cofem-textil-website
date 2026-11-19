@@ -1,6 +1,6 @@
 import type { Fabric, StockItem, QuoteMessage } from "./types";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "/api";
 
 function authHeaders(): HeadersInit {
   const token = sessionStorage.getItem("cofem-admin-token");
