@@ -167,10 +167,10 @@ app.post('/api/fabrics', requireAdmin, async (req, res) => {
       );
     }
 
-      await conn.query(
-        'INSERT INTO stock (fabric_id, price, cost_price, wholesale_price, retail_price, currency, stock_qty, stock_rolls, min_order) VALUES (?, 0, 0, 0, 0, "USD", 0, 0, 1)',
-        [fabricId]
-      );
+    await conn.query(
+      'INSERT INTO stock (fabric_id, price, cost_price, wholesale_price, retail_price, currency, stock_qty, stock_rolls, min_order) VALUES (?, 0, 0, 0, 0, "USD", 0, 0, 1)',
+      [fabricId]
+    );
 
     await conn.commit();
     res.status(201).json({ id: fabricId, message: 'Kumaş başarıyla eklendi' });
@@ -703,6 +703,12 @@ app.post("/api/generate-fabric-showcase", async (req, res) => {
   }
 });
 
+// ── robots.txt ──
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: https://www.cofemexport.com/sitemap.xml\n"
+  );
+});
 app.use(express.static(path.join(__dirname, 'dist')));
 
 app.get('/{*splat}', (req, res) => {
