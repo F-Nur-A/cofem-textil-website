@@ -266,9 +266,12 @@ app.get('/api/stock', requireAdmin, async (req, res) => {
       fabricId: s.fabric_id,
       fabricCode: s.fabricCode,
       fabricName: s.fabricName,
-      price: Number(s.price),
+      costPrice: Number(s.cost_price),
+      wholesalePrice: Number(s.wholesale_price),
+      retailPrice: Number(s.retail_price),
       currency: s.currency,
       stock: s.stock_qty,
+      stockRolls: s.stock_rolls,
       minOrder: s.min_order,
       updatedAt: s.updated_at,
     }));
