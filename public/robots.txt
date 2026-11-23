@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://www.cofemtextile.com/sitemap.xml
+Sitemap: https://www.cofemexport.com/sitemap.xml
