@@ -18,9 +18,12 @@ export interface StockItem {
   fabricId: number;
   fabricCode: string;
   fabricName: string;
-  price: number;
+  costPrice: number;
+  wholesalePrice: number;
+  retailPrice: number;
   currency: string;
   stock: number;
+  stockRolls: number;
   minOrder: number;
   updatedAt: string;
 }
