@@ -695,11 +695,12 @@ function ProductsTab() {
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Kumaş ara..." className="w-full pl-8 pr-3 py-2 text-sm outline-none" style={{ background: MUTED, border: `1px solid ${BORDER}`, borderRadius: "3px", color: FG }} />
       </div>
       <div style={{ background: CARD_BG, border: `1px solid ${BORDER}`, borderRadius: "3px", overflow: "hidden" }}>
+        <div style={{ overflowX: "auto" }}>
         <table className="w-full text-sm">
           <thead>
             <tr style={{ borderBottom: `1px solid ${BORDER}`, background: MUTED }}>
               {["Görsel", "Ürün", "Kod", "TİP", "Görüntülenme", "İşlem"].map((h) => (
-                <th key={h} className="text-left px-4 py-3 text-xs font-medium tracking-wide uppercase" style={{ color: MUTED_FG }}>{h}</th>
+                <th key={h} className="text-left px-4 py-3 text-xs font-medium tracking-wide uppercase whitespace-nowrap" style={{ color: MUTED_FG }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -722,7 +723,8 @@ function ProductsTab() {
               </tr>
             ))}
           </tbody>
-        </table>
+                </table>
+        </div>
         {filtered.length === 0 && (
           <div className="py-12 text-center text-sm" style={{ color: MUTED_FG }}>Kayıtlı ürün bulunamadı.</div>
         )}
