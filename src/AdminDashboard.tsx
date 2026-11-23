@@ -720,7 +720,15 @@ function StockTab() {
   const [stock, setStock] = useState<StockItem[]>([]);
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editForm, setEditForm] = useState<{ price: string; currency: string; stock: string; minOrder: string }>({ price: "", currency: "USD", stock: "", minOrder: "" });
+  const [editForm, setEditForm] = useState<{
+    costPrice: string;
+    wholesalePrice: string;
+    retailPrice: string;
+    currency: string;
+    stock: string;
+    stockRolls: string;
+    minOrder: string;
+  }>({ costPrice: "", wholesalePrice: "", retailPrice: "", currency: "USD", stock: "", stockRolls: "", minOrder: "" });
 
   async function reload() {
     const data = await getStock();
@@ -736,14 +744,25 @@ function StockTab() {
 
   function startEdit(s: StockItem) {
     setEditingId(s.fabricId);
-    setEditForm({ price: String(s.price), currency: s.currency, stock: String(s.stock), minOrder: String(s.minOrder) });
+    setEditForm({
+      costPrice: String(s.costPrice ?? 0),
+      wholesalePrice: String(s.wholesalePrice ?? 0),
+      retailPrice: String(s.retailPrice ?? 0),
+      currency: s.currency,
+      stock: String(s.stock),
+      stockRolls: String(s.stockRolls ?? 0),
+      minOrder: String(s.minOrder),
+    });
   }
 
   async function saveEdit(fabricId: number) {
     await updateStock(fabricId, {
-      price: parseFloat(editForm.price) || 0,
+      costPrice: parseFloat(editForm.costPrice) || 0,
+      wholesalePrice: parseFloat(editForm.wholesalePrice) || 0,
+      retailPrice: parseFloat(editForm.retailPrice) || 0,
       currency: editForm.currency,
       stock: parseInt(editForm.stock) || 0,
+      stockRolls: parseInt(editForm.stockRolls) || 0,
       minOrder: parseInt(editForm.minOrder) || 1,
     });
     await reload();
@@ -755,7 +774,7 @@ function StockTab() {
     border: `1px solid ${BORDER}`,
     borderRadius: "3px",
     color: FG,
-    width: "90px",
+    width: "80px",
     padding: "4px 8px",
     fontSize: "13px",
     outline: "none",
@@ -776,7 +795,7 @@ function StockTab() {
         <table className="w-full text-sm">
           <thead>
             <tr style={{ borderBottom: `1px solid ${BORDER}`, background: MUTED }}>
-              {["Kumaş Kodu", "Kumaş Adı", "FİYAT", "PARA BİRİMİ", "Stok", "MİN. SİPARİŞ", "GÜNCELLEME", "İŞLEM"].map((h) => (
+              {["Kumaş Kodu", "Kumaş Adı", "GELİŞ FİYATI", "TOPTAN FİYATI", "PERAKENDE FİYATI", "PARA BİRİMİ", "Stok (metre)", "Stok (top)", "MİN. SİPARİŞ", "GÜNCELLEME", "İŞLEM"].map((h) => (
                 <th key={h} className="text-left px-4 py-3 text-xs font-medium tracking-wide uppercase whitespace-nowrap" style={{ color: MUTED_FG }}>{h}</th>
               ))}
             </tr>
@@ -790,7 +809,13 @@ function StockTab() {
                   <td className="px-4 py-3 font-medium" style={{ color: GOLD }}>{s.fabricCode}</td>
                   <td className="px-4 py-3" style={{ color: FG }}>{s.fabricName}</td>
                   <td className="px-4 py-3">
-                    {isEditing ? <input value={editForm.price} onChange={(e) => setEditForm((p) => ({ ...p, price: e.target.value }))} style={iStyle} /> : <span style={{ color: FG }}>{s.price.toFixed(2)}</span>}
+                    {isEditing ? <input value={editForm.costPrice} onChange={(e) => setEditForm((p) => ({ ...p, costPrice: e.target.value }))} style={iStyle} /> : <span style={{ color: FG }}>{(s.costPrice ?? 0).toFixed(2)}</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    {isEditing ? <input value={editForm.wholesalePrice} onChange={(e) => setEditForm((p) => ({ ...p, wholesalePrice: e.target.value }))} style={iStyle} /> : <span style={{ color: FG }}>{(s.wholesalePrice ?? 0).toFixed(2)}</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    {isEditing ? <input value={editForm.retailPrice} onChange={(e) => setEditForm((p) => ({ ...p, retailPrice: e.target.value }))} style={iStyle} /> : <span style={{ color: FG }}>{(s.retailPrice ?? 0).toFixed(2)}</span>}
                   </td>
                   <td className="px-4 py-3">
                     {isEditing ? (
@@ -805,6 +830,9 @@ function StockTab() {
                         {s.stock} m {lowStock && "⚠️"}
                       </span>
                     )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {isEditing ? <input value={editForm.stockRolls} onChange={(e) => setEditForm((p) => ({ ...p, stockRolls: e.target.value }))} style={iStyle} /> : <span style={{ color: FG }}>{s.stockRolls ?? 0} top</span>}
                   </td>
                   <td className="px-4 py-3">
                     {isEditing ? <input value={editForm.minOrder} onChange={(e) => setEditForm((p) => ({ ...p, minOrder: e.target.value }))} style={iStyle} /> : <span style={{ color: MUTED_FG }}>{s.minOrder} m</span>}
