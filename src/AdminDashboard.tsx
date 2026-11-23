@@ -106,12 +106,14 @@ function AdminLogin({ onLogin, onExit }: { onLogin: () => void; onExit: () => vo
 
 // ─── Sidebar ──────────────────────────────────────────
 function Sidebar({
-  tab, onTab, unread, onExit,
+  tab, onTab, unread, onExit, open, onClose,
 }: {
   tab: AdminTab;
   onTab: (t: AdminTab) => void;
   unread: number;
   onExit: () => void;
+  open: boolean;
+  onClose: () => void;
 }) {
   const items: { tab: AdminTab; label: string; icon: React.ReactNode }[] = [
     {
@@ -133,52 +135,66 @@ function Sidebar({
   ];
 
   return (
-    <aside
-      className="w-56 shrink-0 flex flex-col"
-      style={{ background: DARK, borderRight: "1px solid rgba(255,255,255,0.06)" }}
-    >
-      <div className="px-5 py-5 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-        <div className="font-display text-xl font-semibold" style={{ color: GOLD, fontFamily: "Fraunces, Georgia, serif" }}>COFEM</div>
-        <div className="text-xs tracking-widest" style={{ color: "rgba(244,239,230,0.3)" }}>Yönetim Paneli</div>
-      </div>
-      <nav className="flex-1 py-4">
-        {items.map((it) => (
-          <button
-            key={it.tab}
-            onClick={() => onTab(it.tab)}
-            className="w-full flex items-center gap-3 px-5 py-3 text-sm font-medium text-left transition-colors relative"
-            style={{
-              color: tab === it.tab ? GOLD : "rgba(244,239,230,0.55)",
-              background: tab === it.tab ? "rgba(196,162,74,0.08)" : "transparent",
-              borderLeft: tab === it.tab ? `2px solid ${GOLD}` : "2px solid transparent",
-            }}
-          >
-            {it.icon}
-            {it.label}
-            {it.tab === "messages" && unread > 0 && (
-              <span
-                className="ml-auto flex items-center justify-center w-5 h-5 text-xs font-bold"
-                style={{ background: "#E05555", color: "#fff", borderRadius: "50%" }}
-              >
-                {unread}
-              </span>
-            )}
+    <>
+      {open && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-40 md:hidden"
+          style={{ background: "rgba(0,0,0,0.5)" }}
+        />
+      )}
+      <aside
+        className={`w-64 md:w-56 shrink-0 flex flex-col fixed md:static inset-y-0 left-0 z-50 h-full transition-transform duration-200 ${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        style={{ background: DARK, borderRight: "1px solid rgba(255,255,255,0.06)" }}
+      >
+        <div className="px-5 py-5 border-b flex items-center justify-between" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+          <div>
+            <div className="font-display text-xl font-semibold" style={{ color: GOLD, fontFamily: "Fraunces, Georgia, serif" }}>COFEM</div>
+            <div className="text-xs tracking-widest" style={{ color: "rgba(244,239,230,0.3)" }}>Yönetim Paneli</div>
+          </div>
+          <button onClick={onClose} className="md:hidden p-1" style={{ color: "rgba(244,239,230,0.5)" }}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 4l10 10M14 4L4 14" /></svg>
           </button>
-        ))}
-      </nav>
-      <div className="px-5 py-4 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-        <button
-          onClick={onExit}
-          className="w-full flex items-center gap-2 text-xs hover:opacity-70 transition-opacity"
-          style={{ color: "rgba(244,239,230,0.35)" }}
-        >
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.3">
-            <path d="M4 6.5h8M9 4l3 2.5L9 9" /><path d="M6 1H1v11h5" />
-          </svg>
-          Çıkış
-        </button>
-      </div>
-    </aside>
+        </div>
+        <nav className="flex-1 py-4 overflow-y-auto">
+          {items.map((it) => (
+            <button
+              key={it.tab}
+              onClick={() => { onTab(it.tab); onClose(); }}
+              className="w-full flex items-center gap-3 px-5 py-3 text-sm font-medium text-left transition-colors relative"
+              style={{
+                color: tab === it.tab ? GOLD : "rgba(244,239,230,0.55)",
+                background: tab === it.tab ? "rgba(196,162,74,0.08)" : "transparent",
+                borderLeft: tab === it.tab ? `2px solid ${GOLD}` : "2px solid transparent",
+              }}
+            >
+              {it.icon}
+              {it.label}
+              {it.tab === "messages" && unread > 0 && (
+                <span
+                  className="ml-auto flex items-center justify-center w-5 h-5 text-xs font-bold"
+                  style={{ background: "#E05555", color: "#fff", borderRadius: "50%" }}
+                >
+                  {unread}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+        <div className="px-5 py-4 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+          <button
+            onClick={onExit}
+            className="w-full flex items-center gap-2 text-xs hover:opacity-70 transition-opacity"
+            style={{ color: "rgba(244,239,230,0.35)" }}
+          >
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <path d="M4 6.5h8M9 4l3 2.5L9 9" /><path d="M6 1H1v11h5" />
+            </svg>
+            Çıkış
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }
 
@@ -994,7 +1010,8 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem("cofem-admin-auth") === "1");
   const [tab, setTab] = useState<AdminTab>("overview");
   const [unreadCount, setUnreadCount] = useState(0);
-
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  
   async function checkUnread() {
     const msgs = await getMessages();
     setUnreadCount(msgs.filter((m) => !m.read).length);
@@ -1027,8 +1044,24 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="flex min-h-screen" style={{ background: "var(--background)" }}>
-      <Sidebar tab={tab} onTab={setTab} unread={unreadCount} onExit={logout} />
-      <div className="flex-1 overflow-auto">
+      <Sidebar
+        tab={tab}
+        onTab={setTab}
+        unread={unreadCount}
+        onExit={logout}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+      />
+      <div className="flex-1 overflow-auto min-w-0">
+        <div
+          className="md:hidden flex items-center gap-3 px-4 py-3 sticky top-0 z-30"
+          style={{ background: DARK, borderBottom: "1px solid rgba(255,255,255,0.06)" }}
+        >
+          <button onClick={() => setSidebarOpen(true)} style={{ color: GOLD }}>
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h16M3 11h16M3 16h16" /></svg>
+          </button>
+          <span className="font-display text-base font-semibold" style={{ color: GOLD, fontFamily: "Fraunces, Georgia, serif" }}>COFEM</span>
+        </div>
         {tab === "overview" && <OverviewTab onTab={setTab} />}
         {tab === "products" && <ProductsTab />}
         {tab === "stock" && <StockTab />}
