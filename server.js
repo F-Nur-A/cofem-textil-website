@@ -283,11 +283,11 @@ app.get('/api/stock', requireAdmin, async (req, res) => {
 
 // ── Stok Güncelleme ──
 app.put('/api/stock/:fabricId', requireAdmin, async (req, res) => {
-  const { price, currency, stock, minOrder } = req.body;
+  const { costPrice, wholesalePrice, retailPrice, currency, stock, stockRolls, minOrder } = req.body;
   try {
     await pool.query(
-      `UPDATE stock SET price=?, currency=?, stock_qty=?, min_order=? WHERE fabric_id=?`,
-      [price, currency, stock, minOrder, req.params.fabricId]
+      `UPDATE stock SET cost_price=?, wholesale_price=?, retail_price=?, currency=?, stock_qty=?, stock_rolls=?, min_order=? WHERE fabric_id=?`,
+      [costPrice, wholesalePrice, retailPrice, currency, stock, stockRolls, minOrder, req.params.fabricId]
     );
     res.json({ success: true });
   } catch (err) {
