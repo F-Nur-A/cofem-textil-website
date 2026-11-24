@@ -42,6 +42,7 @@ const META_PHONE_ID = process.env.META_PHONE_ID;
 const TO_NUMBER = process.env.TO_NUMBER;
 
 // ── Gmail Taşıyıcısı ──
+require('dns').setDefaultResultOrder('ipv4first');
 const mailTransporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
