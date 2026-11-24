@@ -385,11 +385,29 @@ app.post('/api/quotes', async (req, res) => {
         'Authorization': `Bearer ${META_WA_TOKEN}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
+            body: JSON.stringify({
         messaging_product: 'whatsapp',
         to: TO_NUMBER,
-        type: 'text',
-        text: { body: waText },
+        type: 'template',
+        template: {
+          name: 'yeni_teklif_bildirimi',
+          language: { code: 'tr' },
+          components: [
+            {
+              type: 'body',
+              parameters: [
+                { type: 'text', text: `${firstName || ''} ${lastName || ''}`.trim() || '-' },
+                { type: 'text', text: company || '-' },
+                { type: 'text', text: phone || '-' },
+                { type: 'text', text: email || '-' },
+                { type: 'text', text: fabric || '-' },
+                { type: 'text', text: String(quantity || '-') },
+                { type: 'text', text: message || '-' },
+                { type: 'text', text: directChatUrl },
+              ],
+            },
+          ],
+        },
       }),
     })
       .then(async (response) => {
