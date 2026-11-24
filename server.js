@@ -41,18 +41,9 @@ const META_WA_TOKEN = process.env.META_WA_TOKEN;
 const META_PHONE_ID = process.env.META_PHONE_ID;
 const TO_NUMBER = process.env.TO_NUMBER;
 
-// ── Gmail Taşıyıcısı ──
-import dns from 'dns';
-const mailTransporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-  lookup: (hostname, options, callback) => dns.lookup(hostname, { family: 4 }, callback),
-});
+// ── E-posta Bildirimi (Resend API — Railway SMTP portlarını engellediği için HTTPS üzerinden gönderiliyor) ──
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const NOTIFY_EMAIL = 'cofemtexworld@gmail.com';
 
 // ── Admin Giriş Kontrolü ──
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -311,35 +302,49 @@ app.post('/api/quotes', async (req, res) => {
       [id || String(Date.now()), firstName, lastName, company, email, phone, fabric, quantity, message, type, JSON.stringify(fabrics || [])]
     );
 
-    // 2. Gmail Gönderimi
-    const mailOptions = {
-      from: '"Cofem Web Teklif" <cofemtexworld@gmail.com>',
-      to: 'cofemtexworld@gmail.com',
-      replyTo: email,
-      subject: `🧵 Yeni Teklif Talebi: ${firstName} ${lastName} (${fabric || 'Genel'})`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 24px; color: #222; background-color: #faf9f6; border-radius: 8px;">
-          <h2 style="color: #b89047; border-bottom: 2px solid #b89047; padding-bottom: 8px; margin-top: 0;">
-            Yeni Teklif / İletişim Talebi
-          </h2>
-          <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px;">
-            <tr><td style="padding: 6px 0; font-weight: bold; width: 140px;">Talep Türü:</td><td>${type || 'Teklif Talebi'}</td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">Müşteri:</td><td>${firstName} ${lastName}</td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">Firma:</td><td>${company || '-'}</td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">E-posta:</td><td><a href="mailto:${email}">${email}</a></td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">Telefon:</td><td>${phone || '-'}</td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">İlgilenilen Kumaş:</td><td>${fabric || '-'}</td></tr>
-            <tr><td style="padding: 6px 0; font-weight: bold;">Miktar:</td><td>${quantity || '-'}</td></tr>
-          </table>
-          <div style="margin-top: 16px; padding: 12px; background: #fff; border-left: 4px solid #b89047; border-radius: 4px;">
-            <strong>Müşteri Notu:</strong><br />
-            ${message ? message.replace(/\n/g, '<br />') : 'Not bırakılmadı.'}
+    // 2. E-posta Bildirimi (Resend API)
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Cofem Web Teklif <onboarding@resend.dev>',
+        to: [NOTIFY_EMAIL],
+        reply_to: email,
+        subject: `🧵 Yeni Teklif Talebi: ${firstName} ${lastName} (${fabric || 'Genel'})`,
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 24px; color: #222; background-color: #faf9f6; border-radius: 8px;">
+            <h2 style="color: #b89047; border-bottom: 2px solid #b89047; padding-bottom: 8px; margin-top: 0;">
+              Yeni Teklif / İletişim Talebi
+            </h2>
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px;">
+              <tr><td style="padding: 6px 0; font-weight: bold; width: 140px;">Talep Türü:</td><td>${type || 'Teklif Talebi'}</td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">Müşteri:</td><td>${firstName} ${lastName}</td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">Firma:</td><td>${company || '-'}</td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">E-posta:</td><td><a href="mailto:${email}">${email}</a></td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">Telefon:</td><td>${phone || '-'}</td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">İlgilenilen Kumaş:</td><td>${fabric || '-'}</td></tr>
+              <tr><td style="padding: 6px 0; font-weight: bold;">Miktar:</td><td>${quantity || '-'}</td></tr>
+            </table>
+            <div style="margin-top: 16px; padding: 12px; background: #fff; border-left: 4px solid #b89047; border-radius: 4px;">
+              <strong>Müşteri Notu:</strong><br />
+              ${message ? message.replace(/\n/g, '<br />') : 'Not bırakılmadı.'}
+            </div>
           </div>
-        </div>
-      `,
-    };
-    mailTransporter.sendMail(mailOptions).catch(err => console.error('Gmail Hatası:', err));
-
+        `,
+      }),
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          console.error('❌ Resend E-posta Hatası:', data);
+        } else {
+          console.log('✅ Resend E-posta Gönderildi:', data.id);
+        }
+      })
+      .catch((err) => console.error('Resend İstek Hatası:', err));
     // 3. Meta Cloud API WhatsApp Bildirimi
     // Uluslararası telefon numarasını WhatsApp formatına uyarla
     let cleanPhone = (phone || '').replace(/\D/g, ''); // Rakam dışındaki tüm karakterleri temizle
