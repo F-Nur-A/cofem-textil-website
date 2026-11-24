@@ -44,12 +44,14 @@ const TO_NUMBER = process.env.TO_NUMBER;
 // ── Gmail Taşıyıcısı ──
 import dns from 'dns';
 const mailTransporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
   },
-  family: 4,
+  lookup: (hostname, options, callback) => dns.lookup(hostname, { family: 4 }, callback),
 });
 
 // ── Admin Giriş Kontrolü ──
