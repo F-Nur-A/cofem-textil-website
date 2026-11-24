@@ -328,6 +328,14 @@ app.post('/api/quotes', async (req, res) => {
               <tr><td style="padding: 6px 0; font-weight: bold;">İlgilenilen Kumaş:</td><td>${fabric || '-'}</td></tr>
               <tr><td style="padding: 6px 0; font-weight: bold;">Miktar:</td><td>${quantity || '-'}</td></tr>
             </table>
+            ${fabrics && fabrics.length > 0 ? `
+            <div style="margin-top: 16px; padding: 12px; background: #fff; border: 1px solid #e8dfc8; border-radius: 4px;">
+              <strong>Talep Edilen Kumaşlar (${fabrics.length} adet):</strong>
+              <ul style="margin: 8px 0 0 20px; padding: 0;">
+                ${fabrics.map((f) => `<li>${f}</li>`).join('')}
+              </ul>
+            </div>
+            ` : ''}
             <div style="margin-top: 16px; padding: 12px; background: #fff; border-left: 4px solid #b89047; border-radius: 4px;">
               <strong>Müşteri Notu:</strong><br />
               ${message ? message.replace(/\n/g, '<br />') : 'Not bırakılmadı.'}
