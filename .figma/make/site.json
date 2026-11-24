@@ -1,7 +1,7 @@
 {
   "description": "Explore a diverse range of fabrics with detailed information and images, and easily request quotes tailored to your needs, all in Turkish.",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
