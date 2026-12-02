@@ -625,6 +625,7 @@ function Footer({ onNavigate, onQuote }: { onNavigate: (p: Page) => void; onQuot
               { icon: <path d="M7 1C4.8 1 3 2.8 3 5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z" />, text: "Telsiz mahallesi Dursun Kılıç caddesi No:65, Zeytinburnu, İstanbul, Türkiye" },
               { icon: <><path d="M2 3h10v9H2z" /><path d="M2 3l5 5 5-5" /></>, text: QUOTE_EMAIL },
               { icon: <path d="M2.5 2.5c0 0 1 .5 1.5 2s-.5 2.5-.5 2.5 1.5 3 4.5 4.5c0 0 1-1 2.5-.5s2 1.5 2 1.5-1 2-3 1.5C4 13 1 7.5 1 4.5 1 2.5 2.5 2.5 2.5 2.5z" />, text: "+90 (501) 676 32 02" },
+              { icon: <><rect x="1" y="1" width="12" height="12" rx="3" /><circle cx="7" cy="7" r="3" /><circle cx="10.3" cy="3.7" r="0.6" fill="#C4A24A" stroke="none" /></>, text: <a href="https://www.instagram.com/cofemtex/?hl=tr" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">@cofemtex</a> },
             ].map((item, i) => (
               <div key={i} className="flex items-start gap-2">
                 <svg className="mt-0.5 shrink-0" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C4A24A" strokeWidth="1.3">{item.icon}</svg>
@@ -1310,8 +1311,8 @@ function ContactPage({ onQuote }: { onQuote: () => void }) {
               { label: "Adres", value: "Telsiz mahallesi Dursun Kılıç caddesi No:65 Zeytinburnu, İstanbul, Türkiye" },
               { label: "E-posta", value: QUOTE_EMAIL },
               { label: "Telefon", value: "+90 (501) 676 32 02" },
-              { label: "Çalışma Saatleri", value: "Pazartesi–Cuma: 09:00–18:30" },
-              { label: "Çalışma Saatleri", value: "Cumartesi: 09:00–15:00" },
+              { label: "Çalışma Saatleri", value: <>Pazartesi–Cuma: 09:00–18:30<br />Cumartesi: 09:00–15:00</> },
+              { label: "Instagram", value: <a href="https://www.instagram.com/cofemtex/?hl=tr" target="_blank" rel="noopener noreferrer" style={{ color: "var(--foreground)" }}>@cofemtex</a> },
             ].map((item) => (
               <div key={item.label} className="flex items-start gap-4">
                 <div className="w-9 h-9 flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(196,162,74,0.1)", border: "1px solid rgba(196,162,74,0.25)", borderRadius: "var(--radius)" }}>
