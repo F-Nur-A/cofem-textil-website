@@ -1310,7 +1310,8 @@ function ContactPage({ onQuote }: { onQuote: () => void }) {
               { label: "Adres", value: "Telsiz mahallesi Dursun Kılıç caddesi No:65 Zeytinburnu, İstanbul, Türkiye" },
               { label: "E-posta", value: QUOTE_EMAIL },
               { label: "Telefon", value: "+90 (501) 676 32 02" },
-              { label: "Çalışma Saatleri", value: "Pzt–Cum: 09:00–18:30" },
+              { label: "Çalışma Saatleri", value: "Pazartesi–Cuma: 09:00–18:30" },
+              { label: "Çalışma Saatleri", value: "Cumartesi: 09:00–15:00" },
             ].map((item) => (
               <div key={item.label} className="flex items-start gap-4">
                 <div className="w-9 h-9 flex items-center justify-center shrink-0 mt-0.5" style={{ background: "rgba(196,162,74,0.1)", border: "1px solid rgba(196,162,74,0.25)", borderRadius: "var(--radius)" }}>
